@@ -5,24 +5,24 @@ An amazing programming langauge which is most likely preferred for software deve
 I always found that C++ code is much prettier and more logical and gives the programmer more structure to hold on compared to other programming languages but of course you pay with flexibility compared to languages like python or julia.<br>
 This is project tries to catch the basics of (modern) C++ as well as some most interesting parts, like game programming, graphics rendering and general GPU calculations.
 
-May use it as a reference ❤️
-
 
 ### Content:
 
 - **Basics** (Installation & Execution)
-    - <a href="./docs/Basics/Installation.md">Installation</a>
-    - <a href="./docs/Basics/Execution.md">Code Execution</a>
-    - <a href="./docs/Basics/Environment.md">Coding Environment</a>
-    - <a href="./docs/Basics/Introduction.md">Introduction</a>
+    - [Installation, Setup & Execution](./docs/Basics/Installation_Setup_Execution.md)
+    - [Coding Environment](./docs/Basics/Environment.md)
+    - [Introduction](./docs/Basics/Introduction.md)
 - **Language Basics**
     - <a href="#basics_">Quickreference</a>
-    - <a href="./docs/Language_Basics/Own_Lib.md">Own C++ Library</a>
-    - <a href="./docs/Language_Basics/Testing.md">Testing</a>
+    - [Own C++ Library](./docs/Language_Basics/Own_Lib.md)
+    - [Testing](./docs/Language_Basics/Testing.md)
 - **Standard Library**
     - ...
 - **External Libraries**
+    - GUI
+        - FIXME -> Qt
     - Rendering and Accelaration Usage
+        - [DirectX](https://github.com/M-106/DirectX-Guide)
         - <a href="./docs/External_Libraries/Rendering/OpenGL.md">OpenGL</a>
         - <a href="./docs/External_Libraries/Rendering/Vulkan.md">Vulkan</a>
         - <a href="./docs/External_Libraries/Rendering/Vulkan_Compute.md">Vulkan Compute</a>
