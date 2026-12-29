@@ -8,7 +8,8 @@ Contents
     - [GNU Compiler Collection (MSYS2 / MinGW-w64)](#gnu-compiler-collection-msys2--mingw-w64)
     - [Clang / LLVM (Lightweight CLI via winget)](#clang--llvm-lightweight-cli-via-winget)
     - [CMake, Ninja & Make on Windows](#cmake-ninja--make-on-windows)
-    - [Installation via Docker (link)](./VSCode_Linux_Container.md)
+    - [Linux-VSCode-Setup via Docker Container](#linux-vscode-setup-via-docker-container)
+    - [Compilation via Docker Container](#compilation-via-docker-container)
     - [Installation via Visual Studio (Windows)](#installation-via-visual-studio-windows)
 - Linux (Ubuntu)
     - [Overview of C++ Setup Options [Linux]](#overview-of-c-setup-options-linux)
@@ -330,6 +331,143 @@ rm -rf build/debug
 
 ```
 
+
+<br><br>
+
+---
+
+### Linux-VSCode-Setup via Docker Container
+
+<br>
+
+On every platform you can start an Ubuntu container and access the container via VSCode (install `Dev Containers Extension`) and therefore you can code C++ in Linux.
+
+
+1. First you need to create an Image (a virtual environment) from which containers can be started. For that create a file name `Dockfile` (recommended) or `anyname.Dockerfile` or `Dockerfile.anyname`.
+    And write this into the file:
+    ```docker
+    FROM ubuntu:22.04
+    
+    # Updates & Compiler
+    RUN apt-get update && \
+        DEBIAN_FRONTEND=noninteractive apt-get install -y \
+        build-essential \
+        clang \
+        cmake \
+        ninja-build \
+        gdb \
+        gcc \
+        g++ \
+        clang-tidy \
+        libgtest-dev \
+        libbenchmark-dev \
+        git \
+        && rm -rf /var/lib/apt/lists/*
+    ```
+2. Next you have to build the Image. For that open the powershell or the shell in Docker Desktop (in the right bottom) and write:
+    ```bash
+    docker build -t cpp-dev .
+    ```
+3. Now you can run/start a new container. This can be typed into any bash/Powershell or again in the shell from Docker Desktop (in the right bottom):
+    ```docker
+    cd D:\Users\Tobia\cpp-project && D:
+    docker run -it --rm -v .:/workspace -v C:\Users\Tobia\external-libs\myLib:/external/myLib -w /workspace cpp-dev bash
+    ```
+    Now you can open VSCode and open your container with navigating to the container section in VSCode and then clicking on the running container -> something like "Attaching in VSCode Window" and then opening the `workspace` folder.
+
+   > You might want (re-)install VSCode extensions in this remote container connection (C/C++ Extension, CMake, C-TestMate)
+
+    You can test via:
+    ```bash
+    g++ --version
+    clang++ --version
+    cmake --version
+    ```
+
+
+<br><br>
+
+---
+
+### Compilation via Docker Container
+
+The idea is similar to [Linux-VSCode-Setup via Docker Container](#linux-vscode-setup-via-docker-container), but you stay on Windows, spin up a container only to compile, and tear it down immediately. Your host keeps more idle resources and you skip Dev Container IDE setup—at the cost of a less seamless debugging workflow (you *can* still debug with `-g` and symbols, just with more manual path/IDE wiring).
+
+You can use a prebuilt image from Docker Hub when it has the tools you need, or reuse a custom image (like `cpp-dev`) once you need `cmake`/`ninja` or a specific Clang version.
+
+> You only need Docker installed and a terminal (PowerShell or Bash or use the shell inside Docker Desktop).
+
+**GCC (few files)**
+
+```bash
+docker run --rm -it -v "${PWD}:/workdir" -w /workdir gcc:13.2 \
+  g++ -std=c++23 -g -Wall -Wextra -Wpedantic myFile.cpp -o myFile.x
+
+```
+
+Run it inside the container:
+
+```bash
+docker run --rm -it -v "${PWD}:/workdir" -w /workdir gcc:13.2 ./myFile.x
+
+```
+
+Or if you have multiple files:
+
+```bash
+docker run --rm -it -v "${PWD}:/workdir" -w /workdir gcc:13.2 \
+  g++ -std=c++23 -g -Wall -Wextra -Wpedantic \
+  -Iinclude src/main.cpp src/lib/math.cpp -o app.x
+```
+
+
+**Clang (few files)**
+
+```bash
+docker run --rm -it -v "${PWD}:/workdir" -w /workdir silkeh/clang:latest \
+  clang++ -std=c++23 -g -Wall -Wextra -Wpedantic myFile.cpp -o myFile.clang.x
+```
+
+Or if you have multiple files:
+
+```bash
+docker run --rm -it -v "${PWD}:/workdir" -w /workdir silkeh/clang:latest \
+  clang++ -std=c++23 -g -Wall -Wextra -Wpedantic \
+  -Iinclude src/main.cpp src/lib/math.cpp -o app.clang.x
+```
+
+Or use a custom image but it's very easy. Just follow the first 2 steps in [Linux-VSCode-Setup via Docker Container](#linux-vscode-setup-via-docker-container). The image name is `cpp-dev`, feel free to change it.
+
+```bash
+# Using your custom image from above (which includes clang++)
+docker run --rm -it -v "${PWD}:/workdir" -w /workdir cpp-dev \
+  clang++ -std=c++23 -g -Wall -Wextra -Wpedantic myFile.cpp -o myFile.clang.x
+
+```
+
+**CMake + Ninja (larger projects)**
+
+Here we have to use a custom image but it's very easy. Just follow the first 2 steps in [Linux-VSCode-Setup via Docker Container](#linux-vscode-setup-via-docker-container). The image name is `cpp-dev`, feel free to change it.
+
+```bash
+docker run --rm -it -v "${PWD}:/workdir" -w /workdir cpp-dev \
+  bash -c "cmake -S . -B build/docker -G Ninja -DCMAKE_BUILD_TYPE=Release && cmake --build build/docker --parallel"
+
+```
+
+**Cross-compiling a Windows `.exe` (best-effort)** \*not recommended
+
+For simple projects, you can try MinGW-w64 cross-compilation in a Linux container (e.g., installing `g++-mingw-w64-x86-64` in a custom image):
+
+```bash
+x86_64-w64-mingw32-g++ -std=c++23 -O2 -static myFile.cpp -o myFile.exe
+
+```
+
+For real Windows releases or heavy C++ dependencies, prefer a native Windows toolchain (MSVC or MSYS2 UCRT64) over Docker cross-compilation.
+
+
+<br>
 
 
 

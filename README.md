@@ -10,6 +10,7 @@ This is project tries to catch the basics of (modern) C++ as well as some most i
 
 - **Basics** (Installation & Execution)
     - [Installation, Setup & Execution](./docs/Basics/Installation_Setup_Execution.md)
+    - [Compilation Process & Libraries](./docs/Basics/Compilation.md)
     - [Coding Environment](./docs/Basics/Environment.md)
     - [Introduction](./docs/Basics/Introduction.md)
 - **Language Basics**
